@@ -40,9 +40,7 @@ const login = async (email: string, password: string) => {
     role: user.role,
   });
 
-  const { password: _password, ...safeUser } = user;
-
-  return { user: safeUser, token };
+  return { user, token };
 };
 
 export const authService = { register, login };
