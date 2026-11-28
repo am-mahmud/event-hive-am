@@ -39,7 +39,7 @@ const login = async (email: string, password: string) => {
     id: user.id,
     role: user.role,
   });
-
+  delete (user as any).password; 
   return { user, token };
 };
 

@@ -44,7 +44,6 @@ const login: RequestHandler = async (req, res) => {
     }
 
     const { user, token } = await authService.login(email, password);
-    delete (user as any).password;
 
     res.status(200).json({
       success: true,
