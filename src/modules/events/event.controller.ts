@@ -82,4 +82,50 @@ const getSingleEvent: RequestHandler = async (req, res, next) => {
   }
 };
 
-export const eventController = { createEvent, getAllEvents, getSingleEvent };
+const updateEvent: RequestHandler = async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+      throw new AppError(400, "Invalid event id");
+    }
+
+    const result = await eventService.updateEvent(id, req.body, req.user!.id);
+
+    res.status(200).json({
+      success: true,
+      message: "Event updated successfully",
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const deleteEvent: RequestHandler = async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+      throw new AppError(400, "Invalid event id");
+    }
+
+    await eventService.deleteEvent(id, req.user!.id);
+
+    res.status(200).json({
+      success: true,
+      message: "Event deleted successfully",
+      data: null,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const eventController = {
+  createEvent,
+  getAllEvents,
+  getSingleEvent,
+  updateEvent,
+  deleteEvent,
+};
