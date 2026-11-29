@@ -1,4 +1,4 @@
-import { pool } from "../../config/db";
+import { pool } from "../../db/db";
 import IUser from "./auth.interface";
 import { passwordHelpers } from "../../utils/passwordHelper";
 import { jwtHelpers } from "../../utils/jwtHelpers";

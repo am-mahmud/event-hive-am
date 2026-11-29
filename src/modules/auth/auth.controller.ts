@@ -8,16 +8,16 @@ const register: RequestHandler = async (req, res, next) => {
 
     const errors: { field: string; message: string }[] = [];
 
-    if (!name || typeof name !== "string") {
+    if (!name) {
       errors.push({ field: "name", message: "Name is required" });
     }
-    if (!email || typeof email !== "string" || !email.includes("@")) {
-      errors.push({ field: "email", message: "Valid email is required" });
+    if (!email) {
+      errors.push({ field: "email", message: "Email is required" });
     }
-    if (!password || typeof password !== "string" || password.length < 6) {
-      errors.push({ field: "password", message: "Password must be at least 6 characters" });
+    if (!password) {
+      errors.push({ field: "password", message: "Password is required" });
     }
-    if (role !== undefined && role !== "attendee" && role !== "organizer") {
+    if (role && role !== "attendee" && role !== "organizer") {
       errors.push({ field: "role", message: "Role must be attendee or organizer" });
     }
 
@@ -43,10 +43,10 @@ const login: RequestHandler = async (req, res, next) => {
 
     const errors: { field: string; message: string }[] = [];
 
-    if (!email || typeof email !== "string") {
+    if (!email) {
       errors.push({ field: "email", message: "Email is required" });
     }
-    if (!password || typeof password !== "string") {
+    if (!password) {
       errors.push({ field: "password", message: "Password is required" });
     }
 
