@@ -1,4 +1,4 @@
-import { pool } from "./db";
+import { pool } from "../db/db";
 
 const createTableQuery = `
   CREATE TABLE IF NOT EXISTS users (

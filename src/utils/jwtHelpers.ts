@@ -3,15 +3,15 @@ import config from "../config/env";
 
 const generateToken = (payload: JwtPayload) => {
   return jwt.sign(payload, config.jwt_secret as string, {
-    expiresIn: "1d",
+    expiresIn:"7d",
   });
 };
 
-const verrifyToken = (token: string) => {
+const verifyToken = (token: string) => {
   return jwt.verify(token, config.jwt_secret as string);
 };
 
 export const jwtHelpers = {
   generateToken,
-  verrifyToken
+  verifyToken,
 };

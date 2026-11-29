@@ -1,17 +1,14 @@
 import bcrypt from "bcryptjs";
-import brcypt from "bcryptjs";
 
-
-const hassPassowrd = async (palinPassword: string) => {
-    return await brcypt.hash(palinPassword, 8);
+const hashPassword = async (plainPassword: string) => {
+  return await bcrypt.hash(plainPassword, 10);
 };
 
-const compareHash = async (plainPassword: string, hassPassowrd: string) => {
-    return await bcrypt.compare(plainPassword, hassPassowrd);
+const compareHash = async (plainPassword: string, hashedPassword: string) => {
+  return await bcrypt.compare(plainPassword, hashedPassword);
 };
-
 
 export const passwordHelpers = {
-    hassPassowrd,
-    compareHash
-}
+  hashPassword,
+  compareHash,
+};
