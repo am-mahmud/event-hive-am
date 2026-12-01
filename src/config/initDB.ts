@@ -41,5 +41,5 @@ const createTableQuery = `
 
 export const initDatabase = async () => {
   await pool.query(createTableQuery);
-  console.log("Database tables created");
+  // console.log("Database tables created");
 };
