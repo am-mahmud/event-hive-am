@@ -9,8 +9,8 @@ Organizers can create and manage events. Attendees can browse events, book ticke
 | | |
 |---|---|
 | Live API | https://your-live-url.onrender.com |
-| GitHub Repo | https://github.com/yourusername/eventhive-api |
-| Interview Video | https://drive.google.com/... |
+| GitHub Repo | https://github.com/am-mahmud/event-hive-am |
+| Interview Video | https://drive.google.com/drive/folders/1oqxLxxYpaPfPjsv8xzl9vEI9e_vz9g8M?usp=sharing |
 
 ## Tech Stack
 
