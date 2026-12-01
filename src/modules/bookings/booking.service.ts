@@ -16,30 +16,22 @@ const createBooking = async (payload: IBooking, userId: number) => {
     throw new AppError(403, "Organizers cannot book their own events");
   }
 
- 
   if (new Date(event.date) < new Date()) {
     throw new AppError(400, "Event has already passed");
   }
-
 
   if (event.available_seats < tickets_booked) {
     throw new AppError(400, "Insufficient available seats for this event");
   }
 
-  const totalPrice = (Number(event.price) * tickets_booked).toFixed(2);
+  const totalPrice = Number(event.price) * tickets_booked;
 
-  const seatUpdate = await pool.query(
+  await pool.query(
     `UPDATE events
      SET available_seats = available_seats - $1, updated_at = NOW()
-     WHERE id = $2 AND available_seats >= $1
-     RETURNING id`,
+     WHERE id = $2`,
     [tickets_booked, event_id],
   );
-
-  if (seatUpdate.rows.length === 0) {
-    throw new AppError(400, "Insufficient available seats for this event");
-  }
-
 
   const result = await pool.query(
     `INSERT INTO bookings (event_id, attendee_id, tickets_booked, total_price)
@@ -53,15 +45,13 @@ const createBooking = async (payload: IBooking, userId: number) => {
 
 const getMyBookings = async (userId: number) => {
   const result = await pool.query(
-    `SELECT b.id, b.tickets_booked, b.total_price, b.status, b.created_at,
-            e.id AS event_id, e.title, e.date, e.location
-     FROM bookings b
-     JOIN events e ON b.event_id = e.id
-     WHERE b.attendee_id = $1
-     ORDER BY b.created_at DESC`,
+    `SELECT bookings.*, events.title, events.date, events.location
+     FROM bookings
+     JOIN events ON bookings.event_id = events.id
+     WHERE bookings.attendee_id = $1
+     ORDER BY bookings.created_at DESC`,
     [userId],
   );
-
 
   return result.rows.map((row) => ({
     id: row.id,
@@ -79,7 +69,6 @@ const getMyBookings = async (userId: number) => {
 };
 
 const cancelBooking = async (id: number, userId: number) => {
-
   const bookingResult = await pool.query(`SELECT * FROM bookings WHERE id = $1`, [id]);
   const booking = bookingResult.rows[0];
 
@@ -121,6 +110,5 @@ const cancelBooking = async (id: number, userId: number) => {
 
   return result.rows[0];
 };
-
 
 export const bookingService = { createBooking, getMyBookings, cancelBooking };
