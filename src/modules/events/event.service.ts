@@ -75,9 +75,9 @@ const getSingleEvent = async (id: number) => {
 };
 
 const updateEvent = async (id: number, payload: any, userId: number) => {
-  const eventResult = await pool.query(`SELECT * FROM events WHERE id = $1`, [
-    id,
-  ]);
+  const { title, description, category, date, location, total_seats, price } = payload;
+
+  const eventResult = await pool.query(`SELECT * FROM events WHERE id = $1`, [id]);
   const event = eventResult.rows[0];
 
   if (!event) {
@@ -88,48 +88,20 @@ const updateEvent = async (id: number, payload: any, userId: number) => {
     throw new AppError(403, "You can only update your own events");
   }
 
-  const errors: { field: string; message: string }[] = [];
-
-  const { title, description, category, date, location, total_seats, price } =
-    payload;
-
-  if (
-    title === undefined &&
-    description === undefined &&
-    category === undefined &&
-    date === undefined &&
-    location === undefined &&
-    total_seats === undefined &&
-    price === undefined
-  ) {
+  
+  if (Object.keys(payload).length === 0) {
     throw new AppError(400, "At least one field is required");
   }
 
-  if (title !== undefined && (typeof title !== "string" || !title)) {
+  const errors: { field: string; message: string }[] = [];
+
+  if (title !== undefined && !title) {
     errors.push({ field: "title", message: "Title cannot be empty" });
-  }
-  if (
-    description !== undefined &&
-    (typeof description !== "string" || !description)
-  ) {
-    errors.push({
-      field: "description",
-      message: "Description cannot be empty",
-    });
-  }
-  if (category !== undefined && (typeof category !== "string" || !category)) {
-    errors.push({ field: "category", message: "Category cannot be empty" });
   }
   if (date !== undefined && isNaN(new Date(date).getTime())) {
     errors.push({ field: "date", message: "Valid date is required" });
   }
-  if (location !== undefined && (typeof location !== "string" || !location)) {
-    errors.push({ field: "location", message: "Location cannot be empty" });
-  }
-  if (
-    total_seats !== undefined &&
-    (!Number.isInteger(total_seats) || total_seats <= 0)
-  ) {
+  if (total_seats !== undefined && (!Number.isInteger(total_seats) || total_seats <= 0)) {
     errors.push({ field: "total_seats", message: "Must be greater than 0" });
   }
   if (price !== undefined && (typeof price !== "number" || price < 0)) {
@@ -140,58 +112,45 @@ const updateEvent = async (id: number, payload: any, userId: number) => {
     throw new AppError(400, "Validation Error", errors);
   }
 
-  const allowedFields = [
-    "title",
-    "description",
-    "category",
-    "date",
-    "location",
-    "total_seats",
-    "price",
-  ];
-  const setParts: string[] = [];
-  const values: any[] = [];
-
-  for (const field of allowedFields) {
-    if (payload[field] !== undefined) {
-      values.push(payload[field]);
-      setParts.push(`${field} = $${values.length}`);
-    }
-  }
+  let availableSeats = event.available_seats;
 
   if (total_seats !== undefined) {
-    const soldResult = await pool.query(
-      `SELECT COALESCE(SUM(tickets_booked), 0) AS sold
-       FROM bookings
-       WHERE event_id = $1 AND status = 'confirmed'`,
-      [id],
-    );
-    const sold = Number(soldResult.rows[0].sold);
-    const newAvailable = total_seats - sold;
+    const sold = event.total_seats - event.available_seats;
+    availableSeats = total_seats - sold;
 
-    if (newAvailable < 0) {
-      throw new AppError(
-        400,
-        "Total seats cannot be less than tickets already sold",
-      );
+    if (availableSeats < 0) {
+      throw new AppError(400, "Total seats cannot be less than tickets already sold");
     }
-
-    values.push(newAvailable);
-    setParts.push(`available_seats = $${values.length}`);
   }
 
-  setParts.push(`updated_at = NOW()`);
-
-  values.push(id);
-
   const result = await pool.query(
-    `UPDATE events SET ${setParts.join(", ")} WHERE id = $${values.length} RETURNING *`,
-    values,
+    `UPDATE events
+     SET title = COALESCE($1, title),
+         description = COALESCE($2, description),
+         category = COALESCE($3, category),
+         date = COALESCE($4, date),
+         location = COALESCE($5, location),
+         total_seats = COALESCE($6, total_seats),
+         price = COALESCE($7, price),
+         available_seats = $8,
+         updated_at = NOW()
+     WHERE id = $9
+     RETURNING *`,
+    [
+      title ?? null,
+      description ?? null,
+      category ?? null,
+      date ?? null,
+      location ?? null,
+      total_seats ?? null,
+      price ?? null,
+      availableSeats,
+      id,
+    ],
   );
 
   return result.rows[0];
 };
-
 const deleteEvent = async (id: number, userId: number) => {
   const eventResult = await pool.query(`SELECT * FROM events WHERE id = $1`, [
     id,

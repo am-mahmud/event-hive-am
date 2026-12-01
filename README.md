@@ -33,36 +33,6 @@ Organizers can create and manage events. Attendees can browse events, book ticke
 - Seat recalculation when an event's `total_seats` is updated
 - Events with confirmed bookings cannot be deleted
 
-## Setup
-
-1. Clone the repo
-
-```bash
-git clone https://github.com/yourusername/eventhive-api.git
-cd eventhive-api
-```
-
-2. Install packages
-
-```bash
-npm install
-```
-
-3. Create a `.env` file in the project root (see below)
-
-4. Run in development
-
-```bash
-npm run dev
-```
-
-5. Build and run
-
-```bash
-npm run build
-npm start
-```
-
 ## Database Tables
 
 **users**: `id`, `name`, `email` (unique), `password` (hashed), `role` (`attendee` or `organizer`), `created_at`, `updated_at`
