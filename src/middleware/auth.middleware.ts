@@ -4,15 +4,13 @@ import { jwtHelpers } from "../utils/jwtHelpers";
 import { AppError } from "../utils/AppError";
 
 const verifyToken: RequestHandler = (req, res, next) => {
-  let token = req.headers.authorization;
+  const authHeader = req.headers.authorization;
 
-  if (!token) {
+  if (!authHeader) {
     return next(new AppError(401, "Access Denied! Token not found!"));
   }
 
-  if (token.startsWith("Bearer ")) {
-    token = token.slice(7);
-  }
+  const token = authHeader.replace("Bearer ", "");
 
   try {
     const decoded = jwtHelpers.verifyToken(token);
