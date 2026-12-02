@@ -1,16 +1,3 @@
-# Dependencies
 node_modules/
-
-# Build output
-dist/
-
-# Environment variables
 .env
-.env.*
-!.env.example
-
-# Logs
-*.log
-.DS_Store
 .vercel
-.vercel.json
