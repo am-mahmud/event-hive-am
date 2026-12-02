@@ -33,6 +33,42 @@ Organizers can create and manage events. Attendees can browse events, book ticke
 - Seat recalculation when an event's `total_seats` is updated
 - Events with confirmed bookings cannot be deleted
 
+## Setup
+ 
+1. Clone the repo
+```bash
+git clone https://github.com/yourusername/event-hive-am.git
+cd event-hive-am
+```
+ 
+2. Install packages
+```bash
+npm install
+```
+ 
+3. Create a `.env` file in the project root (see below)
+
+4. Run in development
+```bash
+npm run dev
+```
+ 
+5. Build and run
+```bash
+npm run build
+npm start
+```
+## Environment Variables
+ 
+Add below key to `.env` and fill the values.
+ 
+```dotenv
+PORT=0000
+DATABASE_URL=postgresql://user:password@host:5432/dbname
+JWT_SECRET=secret_key
+JWT_EXPIRES_IN=0d
+```
+
 ## Database Tables
 
 **users**: `id`, `name`, `email` (unique), `password` (hashed), `role` (`attendee` or `organizer`), `created_at`, `updated_at`
